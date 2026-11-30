@@ -36,6 +36,8 @@ import { cn, parseRupees } from "@/lib/utils";
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { toast } from "sonner";
 
+const SCORE_LEVELS = [1, 2, 3, 4, 5] as const;
+
 export default function CoachHome() {
   const [data, setData] = useState<CoachPortalData | null>(null);
   const [error, setError] = useState("");
@@ -943,20 +945,23 @@ export default function CoachHome() {
                       ).map(([key, label]) => (
                         <div key={key} className="flex items-center justify-between gap-3">
                           <span className="text-sm">{label}</span>
-                          <Input
-                            type="number"
-                            min={1}
-                            max={5}
-                            step={0.5}
-                            className="w-20 h-9"
-                            value={scoreDraft[key]}
-                            onChange={(e) =>
-                              setScoreDraft((d) => ({
-                                ...d,
-                                [key]: Math.min(5, Math.max(1, Number(e.target.value) || 1)),
-                              }))
-                            }
-                          />
+                          <div className="flex gap-1">
+                            {SCORE_LEVELS.map((n) => (
+                              <button
+                                key={n}
+                                type="button"
+                                onClick={() => setScoreDraft((d) => ({ ...d, [key]: n }))}
+                                className={cn(
+                                  "h-9 w-9 rounded-lg text-sm font-semibold border",
+                                  Math.round(scoreDraft[key]) === n
+                                    ? "bg-primary text-primary-foreground border-primary"
+                                    : "border-border text-muted-foreground hover:bg-muted/30"
+                                )}
+                              >
+                                {n}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       ))}
                       <Button
